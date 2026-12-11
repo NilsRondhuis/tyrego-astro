@@ -1,0 +1,136 @@
+---
+import Icon from './Icon.astro';
+import { SITE, telegramBotUrl } from '../data/site';
+import { localePath, type Lang } from '../i18n/config';
+import { privacy, PRIVACY_PATH } from '../data/privacy';
+import { t } from '../i18n/ui';
+
+interface Props {
+  /** Unique form id on the page; also sent with the submission as its type. */
+  id: string;
+  submitLabel: string;
+  title?: string;
+  withCars?: boolean;
+  withReason?: boolean;
+  /** What to show after submitting. plan for seasonal or fleet bookings, callback for an urgent call. */
+  done?: 'plan' | 'callback';
+  /** form_type for the form_success event in dataLayer (GTM). */
+  formType: 'emergency' | 'season' | 'fleet';
+  lang: Lang;
+}
+
+const { id, submitLabel, title, withCars = false, withReason = false, done = 'plan', formType, lang } = Astro.props;
+const f = t(lang).form;
+const titleId = `${id}-title`;
+---
+
+<div class="lead" data-lead>
+  <form
+    class="lead-form"
+    id={id}
+    action={SITE.formEndpoint}
+    method="post"
+    novalidate
+    aria-labelledby={title ? titleId : undefined}
+    aria-label={title ? undefined : submitLabel}
+    data-lead-form
+    data-form-type={formType}
+    data-msg-phone={f.phoneError}
+    data-msg-error={f.submitError}
+  >
+    <input type="hidden" name="form" value={id} />
+    <input type="hidden" name="lang" value={lang} />
+    <!-- Bot trap: a human never sees or fills this field -->
+    <div class="hp" aria-hidden="true">
+      <label for={`${id}-website`}>{f.honeypot}</label>
+      <input type="text" id={`${id}-website`} name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    {title && <p class="lead-form__title" id={titleId}>{title}</p>}
+
+    {
+      withReason && (
+        <div class="field">
+          <label for={`${id}-reason`}>{f.reason}</label>
+          <span class="select-wrap">
+            <select class="input" id={`${id}-reason`} name="reason">
+              {f.reasons.map((r) => (
+                <option>{r}</option>
+              ))}
+            </select>
+            <Icon name="chevron" size={20} />
+          </span>
+        </div>
+      )
+    }
+
+    <div class="field-row">
+      <div class="field">
+        <label for={`${id}-phone`}>{f.phone}</label>
+        <input
+          class="input"
+          type="tel"
+          id={`${id}-phone`}
+          name="phone"
+          autocomplete="tel"
+          inputmode="tel"
+          enterkeyhint="send"
+          placeholder="093 000 00 00"
+          pattern="[0-9+()\- ]{9,20}"
+          required
+          aria-describedby={`${id}-phone-error`}
+        />
+        <span class="field-error" id={`${id}-phone-error`} data-error></span>
+      </div>
+      {
+        withCars && (
+          <div class="field field--narrow">
+            <label for={`${id}-cars`}>{f.cars}</label>
+            <input
+              class="input"
+              type="number"
+              id={`${id}-cars`}
+              name="cars"
+              min="1"
+              max="500"
+              inputmode="numeric"
+              enterkeyhint="send"
+              placeholder="3"
+            />
+          </div>
+        )
+      }
+    </div>
+
+    <button type="submit" class="btn btn--dark">{submitLabel}</button>
+    <p class="form-hint">{f.hint}</p>
+    <p class="form-hint">
+      {privacy[lang].consent} <a href={localePath(lang, PRIVACY_PATH)}>{privacy[lang].consentLink}</a>.
+    </p>
+    <p class="field-error" data-submit-error aria-live="polite"></p>
+  </form>
+
+  <div role="status">
+    <div class="form-done" tabindex="-1" hidden data-done>
+      {
+        done === 'callback' ? (
+          <>
+            <p class="form-done__title">{f.callback.title}</p>
+            <p>{f.callback.text}</p>
+            <p class="form-done__strong">{f.callback.safety}</p>
+          </>
+        ) : (
+          <>
+            <p class="form-done__title">{f.plan.title}</p>
+            <p>{f.plan.text}</p>
+            <p class="form-done__muted">{f.plan.bot}</p>
+            <a class="btn btn--outline" href={telegramBotUrl}>
+              <Icon name="send" size={22} />
+              <span>{t(lang).bot.add}</span>
+            </a>
+          </>
+        )
+      }
+    </div>
+  </div>
+</div>

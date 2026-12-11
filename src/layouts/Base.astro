@@ -1,0 +1,112 @@
+---
+import { getImage } from "astro:assets";
+import "@fontsource/ibm-plex-sans/cyrillic-400.css";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/cyrillic-600.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/roboto-condensed/cyrillic-700.css";
+import "@fontsource/roboto-condensed/latin-700.css";
+import headFont from "@fontsource/roboto-condensed/files/roboto-condensed-cyrillic-700-normal.woff2?url";
+import textFont from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-cyrillic-400-normal.woff2?url";
+import "../styles/global.css";
+import "../styles/sections.css";
+import heroImg from "../assets/images/hero-bus@2x.webp";
+import { SITE, SEO } from "../data/site";
+import { buildSchema } from "../data/schema";
+import { LANGS, LANG_META, DEFAULT_LANG, localePath, type Lang } from "../i18n/config";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** For 404 and service pages. */
+  noindex?: boolean;
+  schema?: boolean;
+  lang?: Lang;
+}
+
+const { lang = DEFAULT_LANG, noindex = false, schema = true } = Astro.props;
+const seo = SEO[lang];
+const title = Astro.props.title ?? seo.title;
+const description = Astro.props.description ?? seo.description;
+const meta = LANG_META[lang];
+/** Alternate language versions (only for pages that exist in both languages, i.e. not 404). */
+const alternates = noindex ? [] : LANGS.map((l) => ({ l, href: new URL(localePath(l, '/'), SITE.url).toString() }));
+
+const canonical = new URL(Astro.url.pathname, SITE.url).toString();
+const og = await getImage({ src: heroImg, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 82 });
+const ogImage = new URL(og.src, SITE.url).toString();
+const gtmId = import.meta.env.PROD ? SITE.gtmId : '';
+const jsonLd = schema ? JSON.stringify(buildSchema({ ogImage, pageUrl: canonical, lang })).replace(/</g, "\\u003c") : null;
+---
+
+<!doctype html>
+<html lang={meta.html}>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover' />
+    {
+      /* Google Tag Manager: only in the built site, so local previews do not pollute analytics */
+      gtmId && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}></script>
+          <script is:inline>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          </script>
+        </>
+      )
+    }
+    <title>{title}</title>
+    <meta name='description' content={description} />
+    <link rel='canonical' href={canonical} />
+    <!-- Language versions of the page: search engines show the right language, x-default → Ukrainian -->
+    {alternates.map(({ l, href }) => <link rel='alternate' hreflang={LANG_META[l].hreflang} href={href} />)}
+    {alternates.length > 0 && <link rel='alternate' hreflang='x-default' href={alternates.find((a) => a.l === DEFAULT_LANG)!.href} />}
+    <meta
+      name='robots'
+      content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"}
+    />
+
+    <link rel='preload' href={headFont} as='font' type='font/woff2' crossorigin />
+    <link rel='preload' href={textFont} as='font' type='font/woff2' crossorigin />
+
+    <link rel='icon' href='/favicon.svg' type='image/svg+xml' />
+    <link rel='apple-touch-icon' href='/apple-touch-icon.png' />
+    <link rel='manifest' href='/site.webmanifest' />
+    <meta name='theme-color' content={SITE.themeColor} />
+    <meta name='format-detection' content='telephone=yes' />
+
+    <!-- Local SEO -->
+    <meta name='geo.region' content='UA-30' />
+    <meta name='geo.placename' content={SITE.city[lang]} />
+    <meta name='geo.position' content={`${SITE.geo.lat};${SITE.geo.lng}`} />
+    <meta name='ICBM' content={`${SITE.geo.lat}, ${SITE.geo.lng}`} />
+
+    <!-- Open Graph / social networks / messengers -->
+    <meta property='og:type' content='website' />
+    <meta property='og:locale' content={meta.ogLocale} />
+    {LANGS.filter((l) => l !== lang).map((l) => <meta property='og:locale:alternate' content={LANG_META[l].ogLocale} />)}
+    <meta property='og:site_name' content={SITE.name} />
+    <meta property='og:title' content={title} />
+    <meta property='og:description' content={description} />
+    <meta property='og:url' content={canonical} />
+    <meta property='og:image' content={ogImage} />
+    <meta property='og:image:width' content='1200' />
+    <meta property='og:image:height' content='630' />
+    <meta property='og:image:alt' content={seo.ogImageAlt} />
+    <meta name='twitter:card' content='summary_large_image' />
+    <meta name='twitter:title' content={title} />
+    <meta name='twitter:description' content={description} />
+    <meta name='twitter:image' content={ogImage} />
+
+    <!-- Machine-readable versions for LLM / AI search -->
+    <link rel='alternate' type='text/plain' href={localePath(lang, '/llms.txt')} title='LLM summary' />
+    <link rel='sitemap' type='application/xml' href='/sitemap-index.xml' />
+
+    {jsonLd && <script type='application/ld+json' set:html={jsonLd} />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

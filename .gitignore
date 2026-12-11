@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+send-config.php
+.env
+.DS_Store
+
+# Local tooling and stray files
+.claude/settings.local.json
+nul

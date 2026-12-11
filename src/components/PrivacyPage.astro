@@ -1,0 +1,92 @@
+---
+/** Privacy policy. One markup for both languages; the page is noindex and excluded from the sitemap. */
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+import { privacy, PRIVACY_PATH } from '../data/privacy';
+import { LANGS, LANG_META, localePath, type Lang } from '../i18n/config';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const doc = privacy[lang];
+const ui = t(lang);
+const home = localePath(lang, '/');
+---
+
+<Base lang={lang} title={doc.metaTitle} description={doc.description} noindex schema={false}>
+  <a class='skip-link' href='#main'>{ui.skip}</a>
+  <header class='site-header'>
+    <div class='container site-header__inner'>
+      <a class='brand' href={home} aria-label={`${SITE.name}, ${ui.brandAria}`}>
+        <span class='brand__name'>{SITE.name}</span>
+        <span class='badge'>24/7</span>
+      </a>
+      <nav class='lang-switch' aria-label={ui.navLang}>
+        {
+          LANGS.map((l) => (
+            <a
+              class='lang-switch__link'
+              href={localePath(l, PRIVACY_PATH)}
+              hreflang={LANG_META[l].hreflang}
+              lang={LANG_META[l].html}
+              aria-current={l === lang ? 'page' : undefined}
+            >
+              <span aria-hidden='true'>{LANG_META[l].short}</span>
+              <span class='visually-hidden'>{LANG_META[l].native}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </header>
+
+  <main id='main' class='section policy'>
+    <article class='container stack policy__inner' style='--stack-gap: 32px'>
+      <header class='stack' style='--stack-gap: 12px'>
+        <h1 class='h2'>{doc.title}</h1>
+        <p class='small policy__muted'>{doc.updated}</p>
+      </header>
+
+      {
+        doc.blocks.map((b) => (
+          <section class='stack' style='--stack-gap: 12px'>
+            <h2 class='h3'>{b.h}</h2>
+            {b.p?.map((p) => <p>{p}</p>)}
+            {b.ul && (
+              <ul class='policy__list'>
+                {b.ul.map((li) => (
+                  <li>{li}</li>
+                ))}
+              </ul>
+            )}
+            {b.after?.map((p) => <p>{p}</p>)}
+          </section>
+        ))
+      }
+
+      <p><a class='btn btn--dark' href={home}>{doc.back}</a></p>
+    </article>
+  </main>
+</Base>
+
+<style>
+  .policy__inner {
+    max-inline-size: 760px;
+  }
+  .policy__muted {
+    color: var(--muted);
+  }
+  .policy__list {
+    display: grid;
+    gap: 8px;
+    padding-inline-start: 1.25em;
+  }
+  .policy__list li::marker {
+    color: var(--accent);
+  }
+  .policy .btn {
+    inline-size: fit-content;
+  }
+</style>

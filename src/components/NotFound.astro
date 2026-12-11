@@ -1,0 +1,47 @@
+---
+/** 404 page. Ukrainian is dist/404.html, Russian is dist/ru/404/index.html (picked in .htaccess by the /ru/ path). */
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import { SITE, telUrl } from '../data/site';
+import { localePath, type Lang } from '../i18n/config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const T = {
+  uk: {
+    title: 'Сторінку не знайдено',
+    description: 'Такої сторінки немає. Виїзний шиномонтаж у Києві 24/7.',
+    text: 'Але майстра знайти просто. Телефонуйте цілодобово.',
+    home: 'На головну',
+  },
+  ru: {
+    title: 'Страница не найдена',
+    description: 'Такой страницы нет. Выездной шиномонтаж в Киеве 24/7.',
+    text: 'Зато мастера найти просто. Звоните круглосуточно.',
+    home: 'На главную',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={`${T.title} | ${SITE.name}`} description={T.description} noindex schema={false}>
+  <main class="section section--dark notfound" id="main">
+    <div class="container stack" style="--stack-gap: 24px; max-inline-size: 640px">
+      <p class="fleet__big">404</p>
+      <h1 class="h2">{T.title}</h1>
+      <p>{T.text}</p>
+      <a class="btn btn--primary" href={telUrl}><Icon name="phone" size={22} /><span>{SITE.phone.display}</span></a>
+      <a class="btn btn--outline-light" href={localePath(lang, '/')}>{T.home}</a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .notfound {
+    min-block-size: 100dvh;
+    display: grid;
+    align-items: center;
+  }
+</style>

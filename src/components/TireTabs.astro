@@ -1,0 +1,96 @@
+---
+import Icon from './Icon.astro';
+import type { Prices } from '../data/prices';
+import type { Lang } from '../i18n/config';
+import { t } from '../i18n/ui';
+
+interface Props {
+  prices: Prices;
+  lang: Lang;
+  class?: string;
+}
+const { prices, lang, class: className } = Astro.props;
+const { tireTabs, formatCell, tireNote } = prices;
+const ui = t(lang);
+---
+
+<div class:list={['stack tire', className]} id="tire" style="--stack-gap: 16px; scroll-margin-top: 16px">
+  <h3 class="h3" id="price-tire"><Icon name="target" /><span>{ui.prices.tire}</span></h3>
+  <p class="price-hint">{ui.prices.tireHint}</p>
+
+  <div class="tabs" data-tabs>
+    <!-- focusgroup for arrow keys is set by main.ts, because the attribute is not in the HTML standard yet and the validator rejects it -->
+    <div class="tablist" role="tablist" aria-label={ui.prices.tabsAria}>
+      {
+        tireTabs.map((tab, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${tab.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+          >
+            {tab.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="tabpanels">
+      {
+        tireTabs.map((tab, i) => (
+          <div
+            role="tabpanel"
+            id={`panel-${tab.id}`}
+            aria-labelledby={`tab-${tab.id}`}
+            tabindex={i === 0 ? '0' : undefined}
+            hidden={i === 0 ? undefined : 'until-found'}
+          >
+            <div class="stack tabpanel-inner">
+              {tab.tables.map((table, t) => {
+                const capId = `cap-${tab.id}-${t}`;
+                const wide = table.columns.length === 1;
+                return (
+                  <div class="stack" style="--stack-gap: 10px">
+                    <p class="table-title" id={capId}>
+                      {table.title}
+                      {table.title !== tab.fullName && <span class="visually-hidden">, {tab.fullName.toLowerCase()}</span>}
+                    </p>
+                    <table class:list={['ptable rtable', { 'rtable--wide': wide }]} aria-labelledby={capId}>
+                      <colgroup>
+                        <col class="c-radius" />
+                        {table.columns.map(() => (
+                          <col />
+                        ))}
+                      </colgroup>
+                      <thead>
+                        <tr>
+                          <th scope="col">{table.firstCol}</th>
+                          {table.columns.map((c) => (
+                            <th scope="col">{c}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {table.rows.map((row) => (
+                          <tr>
+                            <th scope="row">{row.radius}</th>
+                            {row.cells.map((cell) => (
+                              <td class:list={{ na: cell == null }}>{formatCell(cell, row.from)}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <p class="small" style="color: var(--muted)">{tireNote}</p>
+  <p class="price-promise"><Icon name="check" size={20} /><span>{ui.prices.promise}</span></p>
+</div>

@@ -1,0 +1,75 @@
+---
+/**
+ * Slider of Google Maps review screenshots.
+ * Built on native horizontal scrolling with scroll-snap, so without JS reviews scroll by finger, touchpad or Shift+wheel.
+ * Buttons, dots and screen reader announcements are added by initReviews() in main.ts.
+ */
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { reviews } from '../data/reviews';
+import { SITE } from '../data/site';
+import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/config';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const r = t(lang).about.reviews;
+const fill = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+const m = reviews.length;
+---
+
+<section class="reviews" aria-roledescription="carousel" aria-label={r.aria} data-reviews data-status={r.status}>
+  <div class="reviews__controls">
+    <button type="button" class="reviews__arrow" data-direction="previous" aria-label={r.prev} hidden>
+      <Icon name="arrowRight" size={22} />
+    </button>
+    <button type="button" class="reviews__arrow" data-direction="next" aria-label={r.next} hidden>
+      <Icon name="arrowRight" size={22} />
+    </button>
+  </div>
+
+  <div class="reviews__track" tabindex="0" role="group" aria-label={r.aria} data-track>
+    {
+      reviews.map((rev, i) => (
+        <div
+          class="reviews__slide"
+          role="group"
+          aria-roledescription="slide"
+          aria-label={fill(r.slide, { n: i + 1, m })}
+          data-marker-name={fill(r.goTo, { n: i + 1 })}
+        >
+          <Picture
+            src={rev.img}
+            formats={['avif']}
+            fallbackFormat="webp"
+            quality={90}
+            widths={[rev.img.width]}
+            sizes={`${rev.img.width}px`}
+            alt={`${fill(r.alt, { author: rev.author })} ${rev.text}`}
+            class="reviews__img"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      ))
+    }
+  </div>
+
+  <p class="visually-hidden" role="status" aria-live="polite" data-status-region></p>
+
+  <div class="reviews__foot">
+    <nav class="reviews__markers" aria-label={r.markers} data-markers hidden></nav>
+    {
+      SITE.googleMapsUrl && (
+        <a class="reviews__all" href={SITE.googleMapsUrl} target="_blank" rel="noopener">
+          <span>{r.all}</span>
+          <Icon name="arrowRight" size={20} />
+        </a>
+      )
+    }
+  </div>
+</section>

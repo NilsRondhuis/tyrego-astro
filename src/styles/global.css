@@ -1,0 +1,661 @@
+/* ===== Tokens from the mockup (v2 palette: orange accent, deep black) ===== */
+:root {
+  --ink: #10100e;
+  --ink-hover: #000;
+  --paper: #f5f3ee;
+  --white: #fff;
+  --accent: #f47b20;
+  --accent-hover: #f68f41;
+  --red: #c62828;
+  --muted: #464d53;
+  --body-dark: #2b2c2e;
+  --line: #d6d3cc;
+  --line-strong: #bdb9b0;
+  --dark-line: #2b2c2e;
+  --dark-border: #464d53;
+  --on-dark: #e6e6e6;
+  --on-dark-muted: #cfcfcf;
+
+  --f-text: 'IBM Plex Sans', Arial, sans-serif;
+  --f-head: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+
+  --container: 70rem; /* 1120px */
+  --gutter: 20px;
+  --section-pad: 64px;
+  --sticky-h: 0px;
+
+  color-scheme: light;
+}
+
+@media (min-width: 56.25rem) {
+  :root {
+    --gutter: 40px;
+    --section-pad: 96px;
+  }
+}
+
+/* ===== Base ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Focus does not hide under the sticky bar on mobile (WCAG 2.4.11) */
+  scroll-padding-bottom: calc(var(--sticky-h) + 16px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  /* While the web font loads, the fallback is scaled to its x-height for less CLS */
+  font-size-adjust: from-font;
+  overflow-wrap: break-word;
+}
+
+/* Component display: flex must not override the hidden attribute (until-found is left alone) */
+[hidden]:not([hidden='until-found']) {
+  display: none !important;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+a {
+  color: var(--ink);
+}
+a:hover {
+  color: var(--ink-hover);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.section:not(.section--dark) :focus-visible,
+.fleet__card :focus-visible {
+  outline-color: var(--ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 100;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+  translate: 0 -200%;
+}
+.skip-link:focus {
+  translate: 0 0;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.container {
+  max-inline-size: var(--container);
+  margin-inline: auto;
+}
+
+/* ===== Typography ===== */
+.h2 {
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.lead {
+  font-size: 16px;
+}
+.small {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (min-width: 56.25rem) {
+  .h2 {
+    font-size: 40px;
+  }
+  .h3 {
+    font-size: 24px;
+  }
+  .lead {
+    font-size: 18px;
+  }
+}
+
+/* ===== Sections ===== */
+.section {
+  padding: var(--section-pad) var(--gutter);
+}
+.section--line {
+  border-top: 1px solid var(--line);
+}
+.section--dark {
+  background: var(--ink);
+  color: var(--on-dark);
+}
+.section--dark .h2 {
+  color: var(--white);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap, 20px);
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-block-size: 56px;
+  padding: 0 24px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+.btn--primary {
+  background: var(--accent);
+  color: var(--ink);
+}
+.btn--primary:hover {
+  color: var(--ink);
+  background: var(--accent-hover);
+}
+.btn--dark {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+}
+.btn--dark:hover {
+  color: var(--white);
+  background: #000;
+}
+.btn--outline-light {
+  border-color: var(--white);
+  color: var(--white);
+}
+.btn--outline-light:hover {
+  color: var(--ink);
+  background: var(--white);
+}
+.btn--outline {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.btn--outline:hover {
+  color: var(--white);
+  background: var(--ink);
+}
+/* Full-width button on phones, text-width on desktop */
+@media (min-width: 56.25rem) {
+  .btn--fit {
+    align-self: flex-start;
+  }
+}
+.btn-pair {
+  display: flex;
+  gap: 12px;
+}
+.btn-pair > .btn {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* ===== Brand ===== */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--white);
+  text-decoration: none;
+}
+/* Logo without hover: the generic a:hover would otherwise darken it */
+.brand:hover {
+  color: var(--white);
+}
+.brand__name {
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge {
+  background: var(--red);
+  color: var(--white);
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 3px 6px;
+  border-radius: 2px;
+}
+/* "Online" pulse next to 24/7: a ring expands and fades.
+   Only transform + opacity (compositor), 3 iterations ≈ 4.5 s: under 5 s, so no pause button is needed (WCAG 2.2.2).
+   With reduced motion in the OS there is no animation. */
+.badge--pulse {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .badge--pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px var(--red);
+    opacity: 0;
+    pointer-events: none;
+    animation: badge-pulse 1.5s ease-out 0.6s 3;
+  }
+}
+@keyframes badge-pulse {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.45 1.7;
+  }
+}
+
+@media (min-width: 56.25rem) {
+  .brand__name {
+    font-size: 28px;
+  }
+  .badge {
+    font-size: 15px;
+  }
+}
+
+/* ===== Contact links (header, footer) ===== */
+.contact-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  color: var(--white);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 16px;
+}
+.contact-link:hover {
+  color: var(--accent);
+}
+.contact-link--phone {
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 18px;
+  gap: 10px;
+}
+.contact-link--phone .icon {
+  color: var(--accent);
+}
+
+/* ===== Price tables ===== */
+.ptable {
+  inline-size: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+  border: 2px solid var(--ink);
+}
+.ptable th,
+.ptable td {
+  padding: 12px 16px;
+  text-align: start;
+  vertical-align: middle;
+}
+.ptable thead th {
+  padding-block: 10px;
+  border-bottom: 2px solid var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.ptable tbody tr + tr > * {
+  border-top: 1px solid var(--line);
+}
+.ptable tbody th {
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.ptable .num {
+  text-align: end;
+}
+.price {
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 20px;
+  white-space: nowrap;
+}
+/* Text values ("за домовленістю", "виїзд безкоштовний") stay on one line, as in the mockup.
+   They wrap only on the narrowest screens (up to 360px), otherwise they stretch the table */
+.price--text {
+  display: inline-block;
+}
+@media (max-width: 22.49rem) {
+  .price--text {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+.price-note {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+/* Which situation the table is for: under the group heading */
+.price-hint {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+/* Promise under the price list: bold line with a check mark */
+.price-promise {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 600;
+}
+.price-promise .icon {
+  margin-top: 2px;
+}
+
+/* Narrowest phones (up to 380px): tighter cells and hyphenated wrapping of long words,
+   so the table stays within the screen (WCAG 1.4.10, 320px width). Especially for Russian words like «Дополнительные». */
+@media (max-width: 23.75rem) {
+  .ptable th,
+  .ptable td {
+    padding-inline: 10px;
+  }
+  .ptable tbody th,
+  .price--text,
+  .price-note {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .price {
+    font-size: 18px;
+  }
+}
+
+/* Tyre fitting tables (rim size × tyre type) */
+.rtable {
+  table-layout: fixed;
+}
+.rtable th,
+.rtable td {
+  padding: 10px 6px;
+}
+.rtable tr > :first-child {
+  padding-inline-start: 12px;
+}
+.rtable tr > :last-child {
+  padding-inline-end: 12px;
+}
+.rtable thead th {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  vertical-align: bottom;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+.rtable tbody th {
+  white-space: nowrap;
+}
+.rtable thead th + th {
+  text-align: end;
+}
+.rtable tbody th {
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 17px;
+}
+.rtable td {
+  text-align: end;
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+}
+.rtable td.na {
+  font-family: var(--f-text);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: normal;
+  color: var(--muted);
+}
+.rtable col.c-radius {
+  inline-size: 78px;
+}
+.rtable--wide col.c-radius {
+  inline-size: 150px;
+}
+@media (min-width: 56.25rem) {
+  .rtable th,
+  .rtable td {
+    padding: 12px 8px;
+  }
+  .rtable tr > :first-child {
+    padding-inline-start: 16px;
+  }
+  .rtable tr > :last-child {
+    padding-inline-end: 16px;
+  }
+  .rtable td {
+    font-size: 19px;
+  }
+  .rtable col.c-radius {
+    inline-size: 136px;
+  }
+  .rtable--wide col.c-radius {
+    inline-size: 216px;
+  }
+}
+
+/* ===== Forms ===== */
+.lead-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-inline-size: 520px;
+}
+.lead-form__title {
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.15;
+}
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 220px;
+  min-inline-size: 0;
+}
+/* In the form column flex-basis would become height */
+.lead-form > .field {
+  flex: none;
+}
+.field--narrow {
+  flex: 0 1 140px;
+}
+.field label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.input {
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(1rem, 18px);
+}
+.input:user-invalid {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.select-wrap {
+  position: relative;
+  display: block;
+}
+.select-wrap .input {
+  appearance: none;
+  padding-inline-end: 48px;
+  cursor: pointer;
+}
+.select-wrap .icon {
+  position: absolute;
+  inset-inline-end: 16px;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  /* The field is always white, so the arrow is dark regardless of the section colour */
+  color: var(--ink);
+}
+.field-error {
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 600;
+}
+.field-error:empty {
+  display: none;
+}
+.form-hint {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--body-dark);
+}
+.hp {
+  position: absolute;
+  inset-inline-start: -10000px;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}
+.form-done {
+  border: 2px solid var(--ink);
+  background: var(--white);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink);
+}
+.form-done__title {
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 22px;
+}
+.form-done {
+  gap: 10px;
+}
+.form-done__strong {
+  font-weight: 600;
+}
+.form-done__muted {
+  font-size: 15px;
+  color: var(--body-dark);
+}
+.form-done .btn {
+  margin-top: 4px;
+}
+@media (min-width: 56.25rem) {
+  .form-done .btn {
+    align-self: flex-start;
+  }
+}
+.form-done:focus {
+  outline: none;
+}
+.lead-form button[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: progress;
+}

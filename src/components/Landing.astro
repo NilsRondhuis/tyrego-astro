@@ -1,0 +1,572 @@
+---
+/**
+ * The whole landing page. One markup for both languages: texts come from the dictionary (src/i18n/ui.ts)
+ * and data (prices, faq, site). The pages src/pages/index.astro (uk) and src/pages/ru/index.astro (ru)
+ * only pass the language here.
+ */
+import { Picture } from "astro:assets";
+import QRCode from "qrcode";
+import Base from "../layouts/Base.astro";
+import Icon from "./Icon.astro";
+import LeadForm from "./LeadForm.astro";
+import PriceTable from "./PriceTable.astro";
+import TireTabs from "./TireTabs.astro";
+import ReviewsSlider from "./ReviewsSlider.astro";
+import heroImg from "../assets/images/hero-bus@2x.webp";
+import equipmentImg from "../assets/images/equipment@2x.webp";
+import wheelImg from "../assets/images/wheel@2x.webp";
+import flatTireImg from "../assets/images/flat-tire@2x.webp";
+import {
+  SITE,
+  isPlaceholder,
+  telegramUrl,
+  telegramBotUrl,
+  viberUrl,
+  telUrl,
+  areaText,
+} from "../data/site";
+import { getPrices } from "../data/prices";
+import { faq } from "../data/faq";
+import { privacy, PRIVACY_PATH } from "../data/privacy";
+import { LANGS, LANG_META, localePath, type Lang } from "../i18n/config";
+import { t } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const prices = getPrices(lang);
+const home = localePath(lang, "/");
+
+const qrSvg = isPlaceholder(SITE.telegramBot)
+  ? null
+  : await QRCode.toString(telegramBotUrl, { type: "svg", margin: 0, color: { dark: "#10100E", light: "#FFFFFF" } });
+---
+
+<Base lang={lang}>
+  <!-- Top-of-page marker: fallback for the "Back to top" button (IntersectionObserver) -->
+  <div class='scroll-sentinel' data-scroll-sentinel aria-hidden='true'></div>
+  <a class='skip-link' href='#main'>
+    {ui.skip}
+  </a>
+
+  <!-- ===== 1. Header + hero ===== -->
+  <header class='site-header'>
+    <div class='container site-header__inner'>
+      <a class='brand' href={home} aria-label={`${SITE.name}, ${ui.brandAria}`}>
+        <span class='brand__name'>{SITE.name}</span>
+        <span class='badge badge--pulse'>24/7</span>
+      </a>
+      <div class='site-header__end'>
+        <nav class='site-header__contacts' aria-label={ui.navContacts}>
+          <a class='contact-link desktop-only' href={telegramUrl}>
+            <Icon name='send' size={20} />
+            <span>Telegram</span>
+          </a>
+          <a class='contact-link desktop-only' href={viberUrl}>
+            <Icon name='chat' size={20} />
+            <span>Viber</span>
+          </a>
+          <a class='contact-link contact-link--phone contact-link--header' href={telUrl}>
+            <Icon name='phone' size={20} />
+            <span>{SITE.phone.display}</span>
+          </a>
+        </nav>
+        <!-- Language switcher: separate nav; the other-language link carries lang (WCAG 3.1.2) -->
+        <nav class='lang-switch' aria-label={ui.navLang}>
+          {LANGS.map((l) => (
+            <a
+              class='lang-switch__link'
+              href={localePath(l, "/")}
+              hreflang={LANG_META[l].hreflang}
+              lang={LANG_META[l].html}
+              aria-current={l === lang ? "page" : undefined}
+            >
+              <span aria-hidden='true'>{LANG_META[l].short}</span>
+              <span class='visually-hidden'>{LANG_META[l].native}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id='main'>
+    <section class='hero' aria-labelledby='hero-title'>
+      <div class='container hero__inner'>
+        <div class='hero__text'>
+          <p class='hero__tag'>{ui.hero.tag}</p>
+          <h1 class='hero__title' id='hero-title'>
+            {ui.hero.h1}
+          </h1>
+          <p class='hero__sub'>{ui.hero.sub}</p>
+          <div class='hero__cta' data-hero-cta>
+            <a class='btn btn--primary hero__call' href={telUrl}>
+              <Icon name='phone' size={22} />
+              <span>{ui.callMaster}</span>
+            </a>
+            <div class='btn-pair hero__pair'>
+              <a class='btn btn--outline-light' href={telegramUrl}>
+                <Icon name='send' size={22} />
+                <span>Telegram</span>
+              </a>
+              <a class='btn btn--outline-light' href={viberUrl}>
+                <Icon name='chat' size={22} />
+                <span>Viber</span>
+              </a>
+            </div>
+          </div>
+          <nav class='hero__services' aria-label={ui.servicesNav}>
+            {ui.hero.services.map(([label, href], i) => (
+              <>
+                {i > 0 && (
+                  <span class='hero__dot' aria-hidden='true'>
+                    ·
+                  </span>
+                )}
+                <a href={href}>{label}</a>
+              </>
+            ))}
+          </nav>
+          <p class='hero__plan'>
+            {ui.hero.plan[0]} <a href='#season'>{ui.hero.plan[1]}</a>
+          </p>
+        </div>
+        <div class='hero__media'>
+          <Picture
+            src={heroImg}
+            formats={["avif"]}
+            fallbackFormat='webp'
+            widths={[400, 640, 960, 1280, 1920]}
+            sizes='(min-width: 56.25rem) 460px, calc(100vw - 40px)'
+            alt={ui.hero.alt}
+            class='hero__img'
+            loading='eager'
+            decoding='async'
+            fetchpriority='high'
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. Problem ===== -->
+    <section class='section problem' id='problem' aria-labelledby='problem-title'>
+      <div class='container two-col problem__grid'>
+        <div class='stack problem__media' style='--stack-gap: 32px'>
+          <h2 class='h2' id='problem-title'>
+            {ui.problem.title}
+          </h2>
+          <Picture
+            src={flatTireImg}
+            formats={["avif"]}
+            fallbackFormat='webp'
+            widths={[400, 640, 960, 1280, 1600]}
+            sizes='(min-width: 56.25rem) 532px, calc(100vw - 40px)'
+            alt={ui.problem.alt}
+            class='problem__img'
+            pictureAttributes={{ class: "desktop-only problem__picture" }}
+            loading='lazy'
+            decoding='async'
+          />
+        </div>
+        <div class='stack problem__text'>
+          {ui.problem.p.map((p) => (
+            <p>{p}</p>
+          ))}
+          <a class='btn btn--primary btn--fit' href={telUrl}>
+            <Icon name='phone' size={22} />
+            <span>{ui.callMaster}</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. Services ===== -->
+    <section class='section section--line' id='services' aria-labelledby='services-title'>
+      <div class='container stack' style='--stack-gap: 40px'>
+        <div class='stack' style='--stack-gap: 12px; max-inline-size: 640px'>
+          <h2 class='h2' id='services-title'>
+            {ui.services.title}
+          </h2>
+          <p class='lead'>{ui.services.lead}</p>
+        </div>
+        <div class='services'>
+          <article class='svc svc--urgent' aria-labelledby='svc-urgent'>
+            <span class='svc__tag'>{ui.services.urgent.tag}</span>
+            <h3 class='svc__title' id='svc-urgent'>
+              {ui.services.urgent.title}
+            </h3>
+            <ul class='svc__list'>
+              {ui.services.urgent.items.map(([title, text], i) => (
+                <li>
+                  <Icon name={(["wrench", "spare", "zap", "fuel"] as const)[i]} size={26} />
+                  <span class='svc__body'>
+                    <span class='svc__name'>{title}</span>
+                    <span class='svc__text'>{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <a class='btn btn--primary btn--fit' href={telUrl}>
+              <Icon name='phone' size={22} />
+              <span>{ui.callMaster}</span>
+            </a>
+          </article>
+          <article class='svc svc--planned' aria-labelledby='svc-planned'>
+            <span class='svc__tag'>{ui.services.planned.tag}</span>
+            <h3 class='svc__title' id='svc-planned'>
+              {ui.services.planned.title}
+            </h3>
+            <ul class='svc__list'>
+              {ui.services.planned.items.map(([title, text], i) => (
+                <li>
+                  <Icon name={(["snow", "scale", "disc", "truck", "trash"] as const)[i]} size={26} />
+                  <span class='svc__body'>
+                    <span class='svc__name'>{title}</span>
+                    <span class='svc__text'>{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <a class='btn btn--outline btn--fit' href='#season'>
+              <Icon name='snow' size={22} />
+              <span>{ui.services.planned.cta}</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. Prices ===== -->
+    <section class='section section--line' id='prices' aria-labelledby='prices-title'>
+      <div class='container stack' style='--stack-gap: var(--prices-gap)'>
+        <div class='stack' style='--stack-gap: 12px; max-inline-size: 640px'>
+          <h2 class='h2' id='prices-title'>
+            {ui.prices.title}
+          </h2>
+          <p class='lead'>{ui.prices.lead}</p>
+        </div>
+        <div class='prices-grid'>
+          <PriceTable group={prices.roadside} prices={prices} hint={ui.prices.roadsideHint} class='pg-roadside' />
+          <TireTabs prices={prices} lang={lang} class='pg-tire' />
+          <PriceTable group={prices.trip} prices={prices} class='pg-trip' />
+          <PriceTable group={prices.extras} prices={prices} class='pg-extras' />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. Three steps ===== -->
+    <section class='section section--line' id='how' aria-labelledby='how-title'>
+      <div class='container two-col steps'>
+        <div class='stack'>
+          <h2 class='h2' id='how-title'>
+            {ui.how.title}
+          </h2>
+          <ol class='steps__list'>
+            {ui.how.steps.map(([title, text], i) => (
+              <li>
+                <span class='steps__num' aria-hidden='true'>
+                  {i + 1}
+                </span>
+                <span class='steps__body'>
+                  <span class='steps__title'>{title}</span>
+                  <span class='steps__text'>{text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <a class='btn btn--outline btn--fit' href={telegramUrl}>
+            <Icon name='send' size={22} />
+            <span>{ui.writeTelegram}</span>
+          </a>
+        </div>
+        <figure class='chat' aria-label={ui.how.chatAria}>
+          <span class='chat__time'>Telegram, 23:40</span>
+          <p class='chat__msg chat__msg--out'>
+            <span class='chat__geo'>
+              <Icon name='pin' size={16} />
+              {ui.how.chatGeo}
+            </span>
+            <span>{ui.how.chat[0]}</span>
+          </p>
+          <p class='chat__msg chat__msg--in'>{ui.how.chat[1]}</p>
+          <p class='chat__msg chat__msg--in'>{ui.how.chat[2]}</p>
+          <p class='chat__msg chat__msg--out'>{ui.how.chat[3]}</p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===== 4. Honest about what we do ===== -->
+    <section class='section section--line' id='about' aria-labelledby='about-title'>
+      <div class='container stack honest'>
+        <h2 class='h2' id='about-title'>
+          {ui.about.title}
+        </h2>
+        <ReviewsSlider lang={lang} />
+        <div class='two-col honest__grid'>
+          <Picture
+            src={equipmentImg}
+            formats={["avif"]}
+            fallbackFormat='webp'
+            widths={[400, 640, 960, 1280, 1920]}
+            sizes='(min-width: 56.25rem) 532px, calc(100vw - 40px)'
+            alt={ui.about.alt}
+            class='honest__img'
+            loading='lazy'
+            decoding='async'
+          />
+          <ul class='checklist'>
+            {ui.about.points.map(([strong, text]) => (
+              <li>
+                <span class='checklist__box'>
+                  <Icon name='check' />
+                </span>
+                <span>
+                  <strong>{strong}</strong> {text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <a class='btn btn--primary btn--fit' href={telUrl}>
+          <Icon name='phone' size={22} />
+          <span>{ui.callMaster}</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== 5. Telegram bot ===== -->
+    <section class='section section--dark' id='bot' aria-labelledby='bot-title'>
+      <div class='container bot'>
+        <div class='stack bot__text'>
+          <h2 class='h2' id='bot-title'>
+            {ui.bot.title}
+          </h2>
+          <p>{ui.bot.p1}</p>
+          <p>{ui.bot.p2}</p>
+          <ul class='bot__features'>
+            {ui.bot.features.map(([strong, text], i) => (
+              <li>
+                <Icon name={(["alert", "pin", "clock", "clipboard"] as const)[i]} size={26} />
+                <span>
+                  <strong>{strong}</strong> {text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class='bot__card'>
+          <div class='bot__qr desktop-only'>{qrSvg ? <Fragment set:html={qrSvg} /> : <span>[QR-код бота]</span>}</div>
+          <p class='bot__qr-hint desktop-only'>{ui.bot.qrHint}</p>
+          <a class='btn btn--outline-light' href={telegramBotUrl}>
+            <Icon name='send' size={22} />
+            <span>{ui.bot.add}</span>
+          </a>
+          <p class='small bot__free'>{ui.bot.free}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 6. Seasonal tyre change ===== -->
+    <section class='section section--line' id='season' aria-labelledby='season-title'>
+      <div class='container two-col season'>
+        <div class='stack' style='--stack-gap: 32px'>
+          <h2 class='h2' id='season-title'>
+            {ui.season.title}
+          </h2>
+          <Picture
+            src={wheelImg}
+            formats={["avif"]}
+            fallbackFormat='webp'
+            widths={[640, 960, 1280, 1920]}
+            sizes='532px'
+            alt={ui.season.alt}
+            class='season__img'
+            pictureAttributes={{ class: "desktop-only season__picture" }}
+            loading='lazy'
+            decoding='async'
+          />
+        </div>
+        <div class='stack'>
+          <p>{ui.season.p1}</p>
+          <p>{ui.season.p2}</p>
+          <p class='season__price'>
+            {ui.season.price[0]} <span>{ui.season.price[1]}</span>
+          </p>
+          <LeadForm id='season-form' formType='season' submitLabel={ui.season.submit} lang={lang} />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 7. Fleets ===== -->
+    <section class='section section--dark' id='fleet' aria-labelledby='fleet-title'>
+      <div class='container fleet'>
+        <p class='fleet__stat'>
+          <span class='fleet__big'>0 грн</span>
+          <span class='fleet__cap'>
+            {ui.fleet.cap[0]} {ui.fleet.cap[1]}
+          </span>
+        </p>
+        <div class='stack' style='--stack-gap: 14px'>
+          <h2 class='h2' id='fleet-title'>
+            {ui.fleet.title}
+          </h2>
+          <p>{ui.fleet.p1}</p>
+          <p>{ui.fleet.p2}</p>
+        </div>
+        <div class='fleet__card'>
+          <LeadForm id='fleet-form' formType='fleet' submitLabel={ui.fleet.submit} withCars lang={lang} />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 8. FAQ ===== -->
+    <section class='section section--line' id='faq' aria-labelledby='faq-title'>
+      <div class='container faq'>
+        <h2 class='h2' id='faq-title'>
+          {ui.faqTitle}
+        </h2>
+        <div class='accordion'>
+          {faq[lang].map((item, i) => (
+            <details open={i === 0}>
+              <summary>
+                <span>{item.q}</span>
+                <Icon name='toggle' />
+              </summary>
+              <div class='accordion__body'>
+                <p>{item.a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 9. Final call to action (dark) ===== -->
+    <section class='section section--dark final-dark' id='contacts' aria-labelledby='final-title'>
+      <div class='container'>
+        <div class='two-col final'>
+          <div class='stack'>
+            <h2 class='h2 final__title' id='final-title'>
+              {ui.final.title[0]} <span class='accent-text'>{ui.final.title[1]}</span>
+            </h2>
+            <p class='final__lead'>{ui.final.lead}</p>
+          </div>
+          <div class='stack final__actions' style='--stack-gap: 12px'>
+            <a class='final__phone' href={telUrl}>
+              {SITE.phone.display}
+            </a>
+            <a class='btn btn--primary' href={telUrl}>
+              <Icon name='phone' size={22} />
+              <span>{ui.callMaster}</span>
+            </a>
+            <div class='btn-pair'>
+              <a class='btn btn--outline-light' href={telegramUrl}>
+                <Icon name='send' size={22} />
+                <span>Telegram</span>
+              </a>
+              <a class='btn btn--outline-light' href={viberUrl}>
+                <Icon name='chat' size={22} />
+                <span>Viber</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class='final__form'>
+          <LeadForm
+            id='callback-form'
+            formType='emergency'
+            title={ui.final.formTitle}
+            submitLabel={ui.final.submit}
+            withReason
+            done='callback'
+            lang={lang}
+          />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 10. Service area + footer ===== -->
+  <div class='stripe' aria-hidden='true'></div>
+  <footer class='site-footer' id='area'>
+    <div class='container stack site-footer__inner'>
+      <div class='two-col area'>
+        <div class='stack'>
+          <h2 class='h3 area__title'>
+            <Icon name='pin' size={28} />
+            <span>{ui.area.title}</span>
+          </h2>
+          <p>{areaText(lang)}</p>
+        </div>
+        <div class='stack area__side'>
+          <!-- Leaflet is loaded by a script as the footer approaches (src/scripts/area-map.ts) -->
+          <div
+            class='area__map'
+            data-area-map
+            data-zoom-in={ui.map.zoomIn}
+            data-zoom-out={ui.map.zoomOut}
+            role='region'
+            aria-label={ui.area.mapAria}
+          ></div>
+          <p class='small area__note'>{ui.area.note}</p>
+        </div>
+      </div>
+      <div class='site-footer__bar'>
+        <div class='site-footer__brand'>
+          <a class='brand' href={home}>
+            <span class='brand__name'>{SITE.name}</span>
+            <span class='badge'>24/7</span>
+          </a>
+          <span class='site-footer__tagline'>{ui.footer.tagline}</span>
+        </div>
+        <a class='small site-footer__legal' href={localePath(lang, PRIVACY_PATH)}>
+          {privacy[lang].linkLabel}
+        </a>
+        <nav class='site-footer__contacts' aria-label={ui.navFooter}>
+          <a class='contact-link contact-link--phone' href={telUrl}>
+            <Icon name='phone' size={20} />
+            <span>{SITE.phone.display}</span>
+          </a>
+          <a class='contact-link' href={telegramUrl}>
+            <Icon name='send' size={20} />
+            <span>Telegram</span>
+          </a>
+          <a class='contact-link' href={viberUrl}>
+            <Icon name='chat' size={20} />
+            <span>Viber</span>
+          </a>
+          <a class='contact-link' href={telegramBotUrl}>
+            <Icon name='send' size={20} />
+            <span>{ui.footer.bot}</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== "Back to top" button ===== -->
+  <!-- Per the HTML spec, #top scrolls to the start even without JS -->
+  <a class='to-top' href='#top' data-to-top aria-label={ui.toTop}>
+    <Icon name='arrowUp' />
+  </a>
+
+  <!-- ===== Sticky bar (phone only) ===== -->
+  <div class='sticky-bar' data-sticky-bar data-hidden>
+    <a class='btn btn--primary sticky-bar__call' href={telUrl}>
+      <Icon name='phone' size={22} />
+      <span>{ui.stickyCall}</span>
+    </a>
+    <a class='sticky-bar__icon' href={telegramUrl} aria-label={ui.writeTelegram}>
+      <Icon name='send' />
+    </a>
+    <a class='sticky-bar__icon' href={viberUrl} aria-label={ui.writeViber}>
+      <Icon name='chat' />
+    </a>
+  </div>
+
+  <script>
+    import "../scripts/main";
+  </script>
+</Base>

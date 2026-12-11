@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+import type { PriceGroup, Prices } from '../data/prices';
+
+interface Props {
+  group: PriceGroup;
+  /** Price list in the current language (for price formatting and the column caption). */
+  prices: Prices;
+  class?: string;
+  /** Hint under the heading: which situation this table is for. */
+  hint?: string;
+}
+const { group, prices, class: className, hint } = Astro.props;
+const { formatPrice, priceLabel } = prices;
+const headingId = `price-${group.id}`;
+---
+
+<div class:list={['stack', className]} style="--stack-gap: 12px">
+  <h3 class="h3" id={headingId}><Icon name={group.icon} /><span>{group.title}</span></h3>
+  {hint && <p class="price-hint">{hint}</p>}
+  <table class="ptable" aria-labelledby={headingId}>
+    <thead>
+      <tr>
+        <th scope="col">{group.headLabel}</th>
+        <th scope="col" class="num">{priceLabel}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        group.rows.map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            <td class="num">
+              <span class:list={["price", { "price--text": !!row.text }]}>{formatPrice(row)}</span>
+              {row.note && <span class="price-note">{row.note}</span>}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
